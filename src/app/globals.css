@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 33% 98%;
+    --foreground: 224 71.4% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71.4% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71.4% 4%;
+    --primary: 250 84% 54%; /* Vibrant Indigo */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 220 14.3% 95.9%;
+    --secondary-foreground: 220.2 47.4% 11.2%;
+    --muted: 220 14.3% 95.9%;
+    --muted-foreground: 220 8.9% 46.1%;
+    --accent: 270 80% 56%; /* Violet/Purple */
+    --accent-foreground: 220.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 250 84% 54%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 230 40% 6%; /* Deep space indigo/dark blue */
+    --foreground: 210 40% 98%;
+    --card: 230 35% 8%; /* Glassmorphic base dark card */
+    --card-foreground: 210 40% 98%;
+    --popover: 230 35% 8%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 250 85% 65%; /* Electric Indigo */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 230 25% 12%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 230 25% 12%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 280 80% 60%; /* Radiant Magenta/Purple */
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 230 25% 13%;
+    --input: 230 25% 13%;
+    --ring: 250 85% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border/60 transition-colors duration-200;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.05) 0px, transparent 50%),
+      radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.03) 0px, transparent 50%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  /* Glassmorphism Classes */
+  .glass-card {
+    @apply bg-card/60 backdrop-blur-md border border-white/5 shadow-xl;
+  }
+  
+  .glass-card-hover {
+    @apply hover:bg-card/80 hover:border-white/10 hover:shadow-2xl transition-all duration-300;
+  }
+
+  /* Grid Background animation */
+  .animate-grid-bg {
+    background-size: 30px 30px;
+    background-image: 
+      linear-gradient(to right, rgba(99, 102, 241, 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(99, 102, 241, 0.02) 1px, transparent 1px);
+  }
+
+  /* Glowing text and borders */
+  .glow-indigo {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+  }
+  
+  .glow-violet {
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.15);
+  }
+  
+  .glow-emerald {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+  }
+  
+  .glow-amber {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+  }
+
+  /* Hide default scrollbar but allow scrolling */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Base custom animations */
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 8s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}

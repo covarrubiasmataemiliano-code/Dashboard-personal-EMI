@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  name        String
+  clientName  String?
+  description String?
+  status      String    @default("active")
+  progress    Int       @default(0)
+  startDate   DateTime?
+  deadline    DateTime?
+  budget      Float?
+  amountPaid     Float?    @default(0)
+  operatingCosts Float?    @default(0)
+  notes          String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  team               TeamMember[]
+  milestones         Milestone[]
+  documents          Document[]
+  agencyTransactions AgencyTransaction[]
+  tasks              Task[]
+  hours              ProjectHour[]
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  role      String?
+  email     String?
+  createdAt DateTime @default(now())
+}
+
+model Milestone {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  completed   Boolean   @default(false)
+  dueDate     DateTime?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  content   String?
+  type      String   @default("note")
+  url       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  completed   Boolean   @default(false)
+  priority    String    @default("medium")
+  dueDate     DateTime?
+  projectId   String?
+  project     Project?  @relation(fields: [projectId], references: [id])
+  label       String?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model PersonalTransaction {
+  id          String   @id @default(cuid())
+  type        String
+  amount      Float
+  description String
+  category    String
+  date        DateTime @default(now())
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model AgencyTransaction {
+  id          String   @id @default(cuid())
+  type        String
+  amount      Float
+  description String
+  category    String
+  date        DateTime @default(now())
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id])
+  isPending   Boolean  @default(false)
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model ProjectHour {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  date        DateTime @default(now())
+  hours       Float
+  description String?
+  createdAt   DateTime @default(now())
+}
+
+model InsuranceContact {
+  id                  String    @id @default(cuid())
+  name                String
+  phone               String?
+  email               String?
+  status              String    @default("lead")
+  potentialCommission Float?
+  notes               String?
+  followUpDate        DateTime?
+  closedAt            DateTime?
+  productType         String    @default("vida")
+  premium             Float?    @default(0)
+  meetingsCount       Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model InsuranceTransaction {
+  id          String   @id @default(cuid())
+  type        String   @default("income")
+  amount      Float
+  description String
+  category    String   // comisión vida, GMM, retiro, etc.
+  date        DateTime @default(now())
+  contactId   String?  // referencia opcional al prospecto
+  policyNumber String?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model DailyRoutine {
+  id               String   @id @default(cuid())
+  date             DateTime @unique
+  focusSessions    Int      @default(0)
+  focusMinutes     Int      @default(0)
+  sleepHours       Float?
+  sleepQuality     Int?
+  energyLevel      Int?
+  mood             Int?
+  exercised        Boolean  @default(false)
+  readOrLearned    Boolean  @default(false)
+  reviewedFinances Boolean  @default(false)
+  dayNote          String?
+  mainWin          String?
+  wakeUpTime       DateTime?
+  sleepTime        DateTime?
+  waterLiters      Float?    @default(0)
+  ateClean         Boolean   @default(false)
+  noSocialMedia    Boolean   @default(false)
+  intention        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Settings {
+  id                     String   @id @default("settings")
+  personalInitialBalance Float    @default(0)
+  updatedAt              DateTime @updatedAt
+}
