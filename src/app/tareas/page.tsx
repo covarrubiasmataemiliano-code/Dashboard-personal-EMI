@@ -2,13 +2,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence, type Variants } from 'framer-motion'
 import { Header } from '@/components/layout/Header'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { TASK_PRIORITY } from '@/lib/utils'
 import {
-  Plus, Trash2, CheckCircle2, Clock, AlertTriangle, Zap,
+  Plus, Trash2, CheckCircle2, Clock, AlertTriangle,
   Layers, Building2, Shield, Search, ListTodo,
 } from 'lucide-react'
 

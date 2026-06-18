@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react'
 import { motion, type Variants } from 'framer-motion'
 import { Header } from '@/components/layout/Header'
-import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'

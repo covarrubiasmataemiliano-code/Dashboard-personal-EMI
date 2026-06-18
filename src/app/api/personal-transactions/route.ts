@@ -2,18 +2,44 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { PersonalTransactionSchema } from '@/lib/validations'
 
-export async function GET() {
+const DEFAULT_PAGE_SIZE = 50
+
+export async function GET(req: NextRequest) {
   try {
-    const [transactions, settings] = await Promise.all([
-      db.personalTransaction.findMany({ orderBy: { date: 'desc' } }),
+    const { searchParams } = new URL(req.url)
+    const page = Math.max(1, parseInt(searchParams.get('page') ?? '1'))
+    const take = Math.min(200, parseInt(searchParams.get('take') ?? String(DEFAULT_PAGE_SIZE)))
+    const skip = (page - 1) * take
+
+    const [transactions, total, settings] = await Promise.all([
+      db.personalTransaction.findMany({
+        take,
+        skip,
+        orderBy: { date: 'desc' },
+      }),
+      db.personalTransaction.count(),
       db.settings.findUnique({ where: { id: 'settings' } }),
     ])
-    const income = transactions.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0)
-    const expense = transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
+
+    // Aggregates over ALL records (not just this page)
+    const [incomeAgg, expenseAgg] = await Promise.all([
+      db.personalTransaction.aggregate({ _sum: { amount: true }, where: { type: 'income' } }),
+      db.personalTransaction.aggregate({ _sum: { amount: true }, where: { type: 'expense' } }),
+    ])
+    const income = incomeAgg._sum.amount ?? 0
+    const expense = expenseAgg._sum.amount ?? 0
     const balance = (settings?.personalInitialBalance ?? 0) + income - expense
-    return NextResponse.json({ transactions, balance, income, expense, initialBalance: settings?.personalInitialBalance ?? 0 })
+
+    return NextResponse.json({
+      transactions,
+      pagination: { page, take, total, pages: Math.ceil(total / take) },
+      balance,
+      income,
+      expense,
+      initialBalance: settings?.personalInitialBalance ?? 0,
+    })
   } catch {
-    return NextResponse.json({ error: 'Error' }, { status: 500 })
+    return NextResponse.json({ error: 'Error fetching personal transactions' }, { status: 500 })
   }
 }
 
@@ -26,6 +52,6 @@ export async function POST(req: NextRequest) {
     })
     return NextResponse.json(tx, { status: 201 })
   } catch {
-    return NextResponse.json({ error: 'Error' }, { status: 500 })
+    return NextResponse.json({ error: 'Error creating transaction' }, { status: 500 })
   }
 }

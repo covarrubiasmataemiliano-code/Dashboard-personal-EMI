@@ -7,12 +7,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { formatMXN, formatDate, INSURANCE_STATUS, INSURANCE_STATUS_COLOR } from '@/lib/utils'
+import { formatMXN, formatDate } from '@/lib/utils'
 import {
   Plus, Shield, Trash2, Search, Award, Users, Calendar, Phone, Mail,
-  TrendingUp, Activity, ChevronRight,
+  TrendingUp, Activity,
 } from 'lucide-react'
 
 interface Contact {

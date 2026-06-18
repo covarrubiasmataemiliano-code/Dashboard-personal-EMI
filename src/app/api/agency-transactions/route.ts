@@ -2,19 +2,56 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { AgencyTransactionSchema } from '@/lib/validations'
 
-export async function GET() {
+const DEFAULT_PAGE_SIZE = 50
+
+export async function GET(req: NextRequest) {
   try {
-    const transactions = await db.agencyTransaction.findMany({
-      include: { project: { select: { id: true, name: true } } },
-      orderBy: { date: 'desc' },
+    const { searchParams } = new URL(req.url)
+    const page = Math.max(1, parseInt(searchParams.get('page') ?? '1'))
+    const take = Math.min(200, parseInt(searchParams.get('take') ?? String(DEFAULT_PAGE_SIZE)))
+    const skip = (page - 1) * take
+
+    const [transactions, total] = await Promise.all([
+      db.agencyTransaction.findMany({
+        take,
+        skip,
+        include: { project: { select: { id: true, name: true } } },
+        orderBy: { date: 'desc' },
+      }),
+      db.agencyTransaction.count(),
+    ])
+
+    // Aggregates across ALL records
+    const [incomeAgg, pendingAgg, expensesAgg] = await Promise.all([
+      db.agencyTransaction.aggregate({
+        _sum: { amount: true },
+        where: { type: 'income', isPending: false },
+      }),
+      db.agencyTransaction.aggregate({
+        _sum: { amount: true },
+        where: { type: 'income', isPending: true },
+      }),
+      db.agencyTransaction.aggregate({
+        _sum: { amount: true },
+        where: { type: 'expense' },
+      }),
+    ])
+
+    const income = incomeAgg._sum.amount ?? 0
+    const pending = pendingAgg._sum.amount ?? 0
+    const expenses = expensesAgg._sum.amount ?? 0
+    const total_income = income + pending
+
+    return NextResponse.json({
+      transactions,
+      pagination: { page, take, total, pages: Math.ceil(total / take) },
+      total: total_income,
+      income,
+      pending,
+      expenses,
     })
-    const income = transactions.filter((t) => t.type === 'income' && !t.isPending).reduce((s, t) => s + t.amount, 0)
-    const pending = transactions.filter((t) => t.type === 'income' && t.isPending).reduce((s, t) => s + t.amount, 0)
-    const total = income + pending
-    const expenses = transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
-    return NextResponse.json({ transactions, total, income, pending, expenses })
   } catch {
-    return NextResponse.json({ error: 'Error' }, { status: 500 })
+    return NextResponse.json({ error: 'Error fetching agency transactions' }, { status: 500 })
   }
 }
 
@@ -28,6 +65,6 @@ export async function POST(req: NextRequest) {
     })
     return NextResponse.json(tx, { status: 201 })
   } catch {
-    return NextResponse.json({ error: 'Error' }, { status: 500 })
+    return NextResponse.json({ error: 'Error creating agency transaction' }, { status: 500 })
   }
 }
